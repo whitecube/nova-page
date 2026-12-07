@@ -156,12 +156,12 @@ abstract class Template implements ArrayAccess
         $this->attributes = $data['attributes'] ?? [];
 
         $this->setDateIf('created_at', $data['created_at'] ?? null,
-            function(Carbon $new, Carbon $current = null) {
+            function(Carbon $new, ?Carbon $current = null) {
                 return (!$current || $new->lessThan($current));
             });
 
         $this->setDateIf('updated_at', $data['updated_at'] ?? null,
-            function(Carbon $new, Carbon $current = null) {
+            function(Carbon $new, ?Carbon $current = null) {
                 return (!$current || $new->greaterThan($current));
             });
     }
@@ -277,7 +277,7 @@ abstract class Template implements ArrayAccess
      * @param Closure $closure
      * @return mixed
      */
-    public function get($attribute, Closure $closure = null)
+    public function get($attribute, ?Closure $closure = null)
     {
         if($closure) {
             return $closure($this->__get($attribute));
@@ -486,7 +486,7 @@ abstract class Template implements ArrayAccess
     public function save()
     {
         $this->setDateIf('created_at', Carbon::now(),
-            function(Carbon $new, Carbon $current = null) {
+            function(Carbon $new, ?Carbon $current = null) {
                 return !$current;
             }
         );

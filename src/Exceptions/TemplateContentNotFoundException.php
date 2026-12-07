@@ -16,7 +16,7 @@ class TemplateContentNotFoundException extends Exception
      * @param int $code
      * @param Exception $previous
      */
-    public function __construct($source, $type, $name, $code = 0, Exception $previous = null) {
+    public function __construct($source, $type, $name, $code = 0, ?Exception $previous = null) {
         $message = 'Unable to load content for "' . $type . '.' . $name . '" from source "' . $source . '".';
         parent::__construct($message, $code, $previous);
     }
