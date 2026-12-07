@@ -15,7 +15,7 @@ class TemplateNotFoundException extends Exception
      * @param int $code
      * @param Exception $previous
      */
-    public function __construct($template = null, $name = null, $code = 0, Exception $previous = null) {
+    public function __construct($template = null, $name = null, $code = 0, ?Exception $previous = null) {
         $message = 'NovaPage Template';
 
         if($template) {

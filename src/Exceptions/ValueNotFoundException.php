@@ -16,7 +16,7 @@ class ValueNotFoundException extends Exception
      * @param int $code
      * @param Exception $previous
      */
-    public function __construct($key, $class, $path, $code = 0, Exception $previous = null) {
+    public function __construct($key, $class, $path, $code = 0, ?Exception $previous = null) {
         $message = $class . ': Unable to load value for key "' . $key . '". Values are stored in '. $path;
         parent::__construct($message, $code, $previous);
     }
