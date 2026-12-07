@@ -3,8 +3,8 @@
 namespace Whitecube\NovaPage\Sources;
 
 use \App;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Whitecube\NovaPage\Pages\Template;
 
 class Database implements SourceInterface {
@@ -67,7 +67,7 @@ class Database implements SourceInterface {
 
         $attributes = $this->getParsedAttributes(
             $template,
-            $model->attributes ? json_decode($model->attributes, true) : []
+            $this->decodeAttributes($model->attributes)
         );
 
         return [
@@ -92,12 +92,53 @@ class Database implements SourceInterface {
             'name' => $template->getName(),
             'title' => $template->getTitle(),
             'type' => $template->getType(),
-            'attributes' => json_encode($template->getAttributes()),
+            'attributes' => $this->encodeAttributes($original, $template->getAttributes()),
             'created_at' => $template->getDate('created_at'),
             'updated_at' => Carbon::now()
         ]);
 
         $original->save();
+    }
+
+    /**
+     * Decode the stored attributes, which are a JSON string unless
+     * the model casts them (e.g. "array", "object" or "collection").
+     *
+     * @param mixed $value
+     * @return array
+     */
+    protected function decodeAttributes($value)
+    {
+        if(!$value) {
+            return [];
+        }
+
+        if(is_string($value)) {
+            return json_decode($value, true) ?? [];
+        }
+
+        if(is_array($value)) {
+            return $value;
+        }
+
+        return json_decode(json_encode($value), true) ?? [];
+    }
+
+    /**
+     * Encode the attributes as JSON, unless the model's cast already does
+     * it: encoding them twice would store a JSON string inside JSON.
+     *
+     * @param \Illuminate\Database\Eloquent\Model $model
+     * @param array $attributes
+     * @return array|string
+     */
+    protected function encodeAttributes($model, array $attributes)
+    {
+        if($model->hasCast('attributes', ['array', 'json', 'object', 'collection', 'encrypted:array', 'encrypted:json', 'encrypted:object', 'encrypted:collection'])) {
+            return $attributes;
+        }
+
+        return json_encode($attributes);
     }
 
     /**
