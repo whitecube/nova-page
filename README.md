@@ -21,6 +21,7 @@ Laravel      | Nova       | nova-page
 :-------------|:----------|:----------
 \< 9.x        | < 4.0     | < 0.3.0
 9.x           | 4.0       | ^ 0.3.0
+10.x – 13.x   | 5.x       | ^ 0.4.0
 
 ```bash
 composer require whitecube/nova-page
@@ -35,6 +36,26 @@ public function tools()
         \Whitecube\NovaPage\NovaPageTool::make(),
     ];
 }
+```
+
+If your application defines its own [main menu](https://nova.laravel.com/docs/v5/customization/menus) with `Nova::mainMenu()`, add the tool's section to it:
+
+```php
+use Whitecube\NovaPage\NovaPageTool;
+
+Nova::mainMenu(function (Request $request) {
+    return [
+        // ...
+        (new NovaPageTool)->menu($request),
+    ];
+});
+```
+
+Or add the links to one of your own sections:
+
+```php
+MenuItem::link(__('Pages'), '/resources/nova-page'),
+MenuItem::link(__('Options'), '/resources/nova-option'),
 ```
 
 ### Usage
@@ -131,11 +152,6 @@ Please note it is also possible to define [Option Templates](https://whitecube.g
 
 <p>{{ Page::option('footer')->copyright }}</p>
 ```
-
-If you are using a custom menu for example Nova::mainMenu(function (Request $request) {return [... menu secions and items... ]}
-Just add: MenuItem::link(__('nova-pages'), '/resources/nova-page'),
-          MenuItem::link(__('nova-options'), '/resources/nova-option')
-
 
 ## 💖 Sponsorships
 
